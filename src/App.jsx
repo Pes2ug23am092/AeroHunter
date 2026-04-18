@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GameProvider, useGame } from './state/GameContext';
 import { getAircraftPrice, getSpotUnlockSightingsRequired } from './services/gameLogic';
+import { getStoredUsername } from './services/authService';
 
 const tabs = ['Home', 'Airport', 'Hangar', 'Missions', 'Spot Log', 'Trivia', 'Profile'];
 const tabIcons = {
@@ -21,53 +22,86 @@ const cardAnim = {
 
 function Header({ activeTab, setActiveTab }) {
   const { state, syncStatus, authUser, firebaseEnabled, signOut } = useGame();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const storedUsername = getStoredUsername();
   const accountLabel = authUser
-    ? authUser.isAnonymous
-      ? 'Guest Pilot'
-      : (authUser.email || '').replace('@aerohunter.local', '')
+    ? storedUsername || (authUser.isAnonymous ? 'Guest Pilot' : 'Pilot')
     : '';
+
+  useEffect(() => {
+    setMobileNavOpen(false);
+  }, [activeTab]);
+
+  const renderTabButton = (tab) => (
+    <button
+      key={tab}
+      type="button"
+      onClick={() => setActiveTab(tab)}
+      className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+        activeTab === tab
+          ? 'border-amber-400 bg-amber-400 text-slate-950'
+          : 'border-sky-800/70 bg-slate-900/70 text-cyan-100 hover:border-cyan-400'
+      }`}
+    >
+      <span className="mr-1">{tabIcons[tab]}</span>
+      {tab}
+    </button>
+  );
 
   return (
     <header className="sticky top-0 z-20 border-b border-sky-900/60 bg-slate-950/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 md:px-8">
+      <div className="mx-auto flex max-w-7xl flex-col gap-2 px-2 py-1.5 md:gap-3 md:px-8 md:py-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-cyan-100 md:text-3xl">✈️ AeroHunter</h1>
-            <p className="text-sm text-cyan-200/80">Aviation spotting journal + strategy airport game</p>
+            <h1 className="text-lg font-black tracking-tight text-cyan-100 md:text-3xl">✈️ AeroHunter</h1>
+            <p className="hidden text-sm text-cyan-200/80 sm:block">Aviation spotting journal + strategy airport game</p>
           </div>
-          <div className="rounded-xl border border-sky-800/70 bg-slate-900/80 px-3 py-2 text-right text-xs text-cyan-100">
-            <div>Level {state.level}</div>
-            <div>{state.coins} coins</div>
-            <div className="text-cyan-300">{syncStatus === 'local-only' ? 'Local Save' : syncStatus}</div>
-            {firebaseEnabled && authUser ? <div className="mt-1 truncate text-cyan-300">{accountLabel}</div> : null}
+          <div className="min-w-[126px] rounded-xl border border-sky-800/70 bg-slate-900/80 px-2 py-0.5 text-[10px] leading-tight text-cyan-100 md:min-w-[138px] md:px-3 md:py-2 md:text-xs">
+            <div className="grid grid-cols-2 gap-x-2">
+              <div className="truncate">Lv {state.level}</div>
+              <div className="truncate text-right text-cyan-300">{syncStatus === 'local-only' ? 'Local Save' : syncStatus}</div>
+            </div>
+            <div className="mt-0.5 flex items-center justify-between gap-2 text-cyan-100">
+              <span>{state.coins}c</span>
+              {firebaseEnabled && authUser ? <span className="truncate text-cyan-300">{accountLabel}</span> : null}
+            </div>
             {firebaseEnabled && authUser ? (
               <button
                 type="button"
                 onClick={signOut}
-                className="mt-2 w-full rounded-md border border-sky-700 px-2 py-1 text-[10px] font-bold text-cyan-100"
+                className="mt-1 w-full rounded-md border border-sky-700 px-2 py-0.5 text-[10px] font-bold text-cyan-100 md:mt-2 md:py-1"
               >
                 Sign Out
               </button>
             ) : null}
           </div>
         </div>
-        <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${
-                activeTab === tab
-                  ? 'border-amber-400 bg-amber-400 text-slate-950'
-                  : 'border-sky-800/70 bg-slate-900/70 text-cyan-100 hover:border-cyan-400'
-              }`}
-            >
-              <span className="mr-1">{tabIcons[tab]}</span>
-              {tab}
-            </button>
-          ))}
-        </nav>
+        <div className="md:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileNavOpen((cur) => !cur)}
+            className="w-full rounded-xl border border-sky-800/70 bg-slate-900/70 px-3 py-2 text-sm font-bold text-cyan-100"
+            aria-expanded={mobileNavOpen}
+            aria-controls="mobile-nav-panel"
+          >
+            {mobileNavOpen ? 'Hide Navigation' : `Open Navigation (${activeTab})`}
+          </button>
+          <AnimatePresence initial={false}>
+            {mobileNavOpen ? (
+              <motion.nav
+                id="mobile-nav-panel"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18 }}
+                className="mt-2 grid grid-cols-2 gap-2"
+              >
+                {tabs.map((tab) => renderTabButton(tab))}
+              </motion.nav>
+            ) : null}
+          </AnimatePresence>
+        </div>
+        <nav className="hidden grid-cols-3 gap-2 md:grid lg:grid-cols-6">{tabs.map((tab) => renderTabButton(tab))}</nav>
       </div>
     </header>
   );
@@ -190,11 +224,10 @@ function AirportTab({ registerTutorialTarget }) {
 
 function HomeTab({ openTutorial }) {
   const { state, authUser } = useGame();
+  const storedUsername = getStoredUsername();
 
   const playerName = authUser
-    ? authUser.isAnonymous
-      ? 'Guest Pilot'
-      : (authUser.email || 'Pilot').replace('@aerohunter.local', '')
+    ? storedUsername || (authUser.isAnonymous ? 'Guest Pilot' : 'Pilot')
     : 'Pilot';
 
   return (
@@ -725,8 +758,23 @@ function AppShell() {
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     const rect = target.getBoundingClientRect();
-    const panelWidth = Math.min(360, window.innerWidth - 24);
-    const panelHeight = 210;
+    const isMobile = window.innerWidth < 640;
+
+    if (isMobile) {
+      setTutorialStyle({
+        position: 'fixed',
+        left: 8,
+        right: 8,
+        bottom: 8,
+        width: 'auto',
+        maxHeight: Math.min(180, window.innerHeight - 16),
+        zIndex: 50,
+      });
+      return;
+    }
+
+    const panelWidth = Math.min(400, window.innerWidth - 24);
+    const panelHeight = 280;
 
     let top = rect.bottom + 12;
     let left = rect.left;
@@ -744,6 +792,7 @@ function AppShell() {
       top,
       left,
       width: panelWidth,
+      maxHeight: Math.min(280, window.innerHeight - 24),
       zIndex: 50,
     });
   };
@@ -818,36 +867,38 @@ function AppShell() {
           <div className="fixed inset-0 z-40 pointer-events-none bg-slate-950/25" />
           <div
             style={tutorialStyle}
-            className="pointer-events-auto rounded-2xl border border-sky-800/70 bg-slate-900 p-5 shadow-2xl"
+            className="pointer-events-auto overflow-hidden rounded-xl border border-sky-800/70 bg-slate-900 p-3 shadow-2xl md:rounded-2xl md:p-5"
           >
-            <p className="text-xs text-cyan-300">Tutorial {tutorialStep + 1}/{tutorialSteps.length}</p>
-            <h3 className="mt-1 text-xl font-black text-cyan-100">🧭 {tutorialSteps[tutorialStep].title}</h3>
-            <p className="mt-2 text-sm text-cyan-200">{tutorialSteps[tutorialStep].text}</p>
-            <p className="mt-2 text-xs text-amber-200">Current tab: {tutorialSteps[tutorialStep].tab}</p>
-            <div className="mt-4 flex gap-2">
+            <div className="max-h-[inherit] overflow-y-auto pr-1">
+              <p className="text-[11px] text-cyan-300 md:text-xs">Tutorial {tutorialStep + 1}/{tutorialSteps.length}</p>
+              <h3 className="mt-1 text-base font-black text-cyan-100 md:mt-2 md:text-[1.15rem]">🧭 {tutorialSteps[tutorialStep].title}</h3>
+              <p className="mt-1 text-xs text-cyan-200 md:mt-2 md:text-[0.95rem]">{tutorialSteps[tutorialStep].text}</p>
+              <p className="mt-1 text-[11px] text-amber-200 md:mt-2 md:text-xs">Current tab: {tutorialSteps[tutorialStep].tab}</p>
+              <div className="mt-3 flex gap-2 md:mt-4">
+                <button
+                  type="button"
+                  onClick={() => setTutorialStep((cur) => Math.max(0, cur - 1))}
+                  disabled={tutorialStep === 0}
+                  className="flex-1 rounded-lg border border-sky-700 px-2 py-1.5 text-xs font-bold text-cyan-100 disabled:opacity-40 md:px-3 md:py-2 md:text-sm"
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  onClick={goNextTutorial}
+                  className="flex-1 rounded-lg bg-amber-400 px-2 py-1.5 text-xs font-black text-slate-900 md:px-3 md:py-2 md:text-sm"
+                >
+                  {tutorialStep === tutorialSteps.length - 1 ? 'Finish Tour' : 'Next'}
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => setTutorialStep((cur) => Math.max(0, cur - 1))}
-                disabled={tutorialStep === 0}
-                className="flex-1 rounded-lg border border-sky-700 px-3 py-2 text-sm font-bold text-cyan-100 disabled:opacity-40"
+                onClick={closeTutorial}
+                className="mt-3 w-full rounded-lg border border-sky-700 px-2 py-1.5 text-[11px] font-bold text-cyan-200 md:mt-4 md:px-3 md:py-2 md:text-xs"
               >
-                Back
-              </button>
-              <button
-                type="button"
-                onClick={goNextTutorial}
-                className="flex-1 rounded-lg bg-amber-400 px-3 py-2 text-sm font-black text-slate-900"
-              >
-                {tutorialStep === tutorialSteps.length - 1 ? 'Finish Tour' : 'Next'}
+                Skip Tutorial
               </button>
             </div>
-            <button
-              type="button"
-              onClick={closeTutorial}
-              className="mt-2 w-full rounded-lg border border-sky-700 px-3 py-2 text-xs font-bold text-cyan-200"
-            >
-              Skip Tutorial
-            </button>
           </div>
         </>
       ) : null}
@@ -901,7 +952,7 @@ function AuthScreen() {
     <div className="flex min-h-screen items-center justify-center bg-grid bg-[size:18px_18px] px-4">
       <form onSubmit={submit} className="panel w-full max-w-md space-y-4 p-6">
         <h1 className="text-2xl font-black text-cyan-100">✈️ AeroHunter Account</h1>
-        <p className="text-sm text-cyan-300">Use username + password, or continue as Guest. Sessions auto-restore on reopen.</p>
+        <p className="text-sm text-cyan-300">Use a local username + password, or continue as Guest. Local account is saved on this browser.</p>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -945,7 +996,7 @@ function AuthScreen() {
           disabled={busy}
           className="w-full rounded-xl bg-amber-400 px-4 py-3 text-sm font-black text-slate-900 disabled:opacity-50"
         >
-          {busy ? 'Please wait...' : mode === 'signin' ? 'Sign In With Username' : 'Create Username Account'}
+          {busy ? 'Please wait...' : mode === 'signin' ? 'Sign In' : 'Create Account'}
         </button>
         <button
           type="button"
