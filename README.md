@@ -1,67 +1,172 @@
-# AeroHunter Web
+#  AeroHunter
 
-AeroHunter is now built on the following stack:
+AeroHunter is a browser-based aircraft spotting and fleet management game built using **React**, **Firebase**, and **Cloud Firestore**. Players can collect aircraft, complete missions, log aircraft sightings, participate in daily challenges, and track their progression through a persistent cloud-backed profile.
 
-- Frontend: React + Vite + Tailwind CSS
-- Backend: Firebase + Cloud Firestore
-- Animation: Framer Motion
-- Deployment: Vercel
+The project demonstrates full-stack web development, cloud authentication, state management, and modern frontend architecture.
 
-## Local Development
+---
 
-1. Open PowerShell in this folder:
-   - c:\Samrudhi_college\PES stuff\Work Related\Aero\AeroHunter
-2. Install packages:
-   - npm install
-3. Start dev server:
-   - npm run dev
-4. Open the URL printed by Vite (usually http://localhost:5173).
+##  Live Demo
 
-## Build
+**Application:** https://aerohunter.vercel.app/
 
-- npm run build
-- npm run preview
+---
 
-## Firebase Setup
+##  Features
 
-1. Create a Firebase project.
-2. Enable Cloud Firestore in test mode for initial setup.
-3. Enable Firebase Authentication:
-   - Sign-in method: Email/Password
-   - Optional: Anonymous (for guest mode)
-3. Copy env template and fill values:
-   - Copy .env.example to .env
-   - Set all VITE_FIREBASE_* keys
-4. Restart Vite after editing .env.
+- ✈️ Aircraft collection and fleet management
+- 🎯 Mission-based progression system
+- 📖 Aircraft spotting log
+- 🏆 Daily and weekly challenges
+- 🧠 Daily aviation trivia
+- 📈 XP, levels, achievements, and progression
+- 🔒 Secure user authentication
+- ☁️ Persistent cloud save/load across sessions
+- 💾 Local caching for improved user experience
+- 📱 Responsive web interface
 
-If env vars are missing, the app still runs with local persistence only.
+---
 
-## Firestore Data
+##  Tech Stack
 
-The app stores each authenticated user in a separate document:
+### Frontend
+- React
+- Vite
+- JavaScript
+- Tailwind CSS
+- Framer Motion
+- React Context API
 
-- Collection: aerohunter
-- Document: <firebase-auth-uid>
+### Backend & Cloud
+- Firebase Authentication
+- Cloud Firestore
 
-Each user account has isolated coins, XP, missions, hangar, and spotting progress.
+### Deployment
+- Vercel
 
-## Login UX
+---
 
-- Users can sign in/sign up using username + password (email is hidden from UI).
-- Users can also continue as Guest (no password) if Anonymous auth is enabled.
-- Firebase session persistence keeps users logged in automatically on app reopen.
+## 📷 Screenshots
 
-## Vercel Deployment
+> Add screenshots or GIFs here.
 
-1. Push this folder to GitHub.
-2. Import repo in Vercel.
-3. Framework preset: Vite.
-4. Build command: npm run build
-5. Output directory: dist
-6. Add all VITE_FIREBASE_* environment variables in Vercel project settings.
-7. Deploy.
+Example:
 
-## Notes
+```
+/screenshots
+    home.png
+    missions.png
+    hangar.png
+    spotting.png
+    profile.png
+```
 
-- The old Expo React Native files were replaced in runtime by Vite entry files.
-- The gameplay loop is preserved in web form: Airport, Hangar, Missions, Spot Log, Trivia, Profile.
+---
+
+##  Project Architecture
+
+```
+src/
+│
+├── assets/              # Images and static resources
+├── components/          # Reusable UI components
+├── context/             # Global application state
+├── data/                # Aircraft, missions and trivia datasets
+├── pages/               # Application pages
+├── services/            # Firebase integration and game logic
+└── App.jsx
+```
+
+---
+##  Authentication & Data Persistence
+
+The application uses **Firebase Anonymous Authentication** together with **Cloud Firestore** to provide persistent player profiles.
+
+Each authenticated player has an isolated cloud profile containing:
+
+- Aircraft collection
+- Mission progress
+- Spotting history
+- XP and player level
+- Coins
+- Achievements
+- Daily and weekly challenge progress
+- Trivia progress
+
+Authentication sessions are automatically persisted, allowing users to continue where they left off after reopening the application.
+
+---
+
+##  Running Locally
+
+### Prerequisites
+
+- Node.js 18+
+- npm
+- Firebase project
+
+### Installation
+
+Clone the repository
+
+```bash
+git clone https://github.com/<your-username>/AeroHunter.git
+```
+
+Navigate to the project
+
+```bash
+cd AeroHunter
+```
+
+Install dependencies
+
+```bash
+npm install
+```
+
+Create a `.env` file using `.env.example` and configure your Firebase credentials.
+
+Start the development server
+
+```bash
+npm run dev
+```
+
+The application will be available at
+
+```
+http://localhost:5173
+```
+
+---
+
+##  Gameplay
+
+Players can:
+
+- Complete aviation missions
+- Expand and manage their aircraft collection
+- Log real-world aircraft sightings
+- Earn XP and in-game currency
+- Unlock new aircraft
+- Complete daily and weekly challenges
+- Answer aviation trivia
+- Track long-term progression
+
+---
+
+##  Future Enhancements
+
+- Multiplayer leaderboards
+- Seasonal events and achievements
+- Aircraft image uploads
+- Enhanced player statistics
+- Additional mission types
+- Expanded aircraft database
+
+---
+
+##  License
+
+This project was developed for educational purposes and as a personal software engineering project.
