@@ -221,6 +221,8 @@ export const GameProvider = ({ children }) => {
     const hydrateFromCloud = async () => {
       try {
         const cloud = await loadPlayerState(authUser.uid);
+
+        console.log("Loaded cloud state:", cloud);
         if (!cancelled && cloud) {
           setState((cur) => recalc(applyResets(normalize({ ...cur, ...cloud }))));
         }
