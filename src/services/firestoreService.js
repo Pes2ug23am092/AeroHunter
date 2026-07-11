@@ -12,6 +12,9 @@ export const loadPlayerState = async (playerId) => {
 
 export const savePlayerState = async (state, playerId) => {
   if (!hasFirebaseConfig || !db || !playerId) return;
+
+  console.log("Saving state:", state);
+
   const ref = doc(db, collectionName, playerId);
   await setDoc(ref, state, { merge: true });
 };
