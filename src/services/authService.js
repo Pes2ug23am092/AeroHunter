@@ -73,6 +73,10 @@ export const signUpWithUsername = async (username, password) => {
     updatedAt: new Date().toISOString(),
   });
 
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
+
   const creds = await signInAnonymously(auth);
   return creds.user;
 };
@@ -93,12 +97,20 @@ export const signInWithUsername = async (username, password) => {
     throw new Error('Invalid username or password');
   }
 
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
+
   const creds = await signInAnonymously(auth);
   return creds.user;
 };
 
 export const signInGuest = async () => {
   if (!authReady) throw new Error('Firebase auth is not configured');
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
+
   const creds = await signInAnonymously(auth);
   return creds.user;
 };
