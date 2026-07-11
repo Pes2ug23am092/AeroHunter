@@ -174,6 +174,7 @@ export const GameProvider = ({ children }) => {
   const [authUser, setAuthUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(authReady);
   const [hydrating, setHydrating] = useState(false);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
   useEffect(() => {
     if (!authReady) {
@@ -229,8 +230,12 @@ export const GameProvider = ({ children }) => {
         if (!cancelled) setSyncStatus('synced');
       } catch {
         if (!cancelled) setSyncStatus('cloud-error');
-      } finally {
-        if (!cancelled) setHydrating(false);
+      }
+      finally {
+        if (!cancelled) {
+          setHydrating(false);
+          setInitialLoadComplete(true);
+        }
       }
     };
 
@@ -249,13 +254,18 @@ export const GameProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    if (authLoading || hydrating) return;
+    if (authLoading || hydrating || !initialLoadComplete) return;
 
     const playerId = authUser?.uid || 'guest-local';
     const userStorageKey = `${STORAGE_KEY}_${playerId}`;
     localStorage.setItem(userStorageKey, JSON.stringify(state));
 
-    if (!firebaseReady || !authUser) return;
+    if (!firebaseReady || !authUser) {
+      setSyncStatus(firebaseReady ? 'signed-out' : 'local-only');
+      setHydrating(false);
+      setInitialLoadComplete(true);
+      return;
+    }
 
     const save = async () => {
       try {
